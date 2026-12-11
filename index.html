@@ -214,6 +214,7 @@
         headers: {
           'Content-Type': 'application/json',
           'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
           'Prefer': 'return=minimal'
         },
         body: JSON.stringify(payload)
@@ -389,13 +390,13 @@
       }
 
       const payload = {
-        department: dept,
-        line_type: type,
-        phone: phone.value,
-        owner: owner.value,
-        sector: dept === 'HC' || dept === 'CSC' ? extraValue : null,
-        project_name: dept === 'INC' ? extraValue : null,
-        project_number: dept === 'ENG' ? extraValue : null
+        departamento: dept,
+        tipo_linha: type,
+        linha_telefone: phone.value,
+        nome_usuario: owner.value,
+        setor: dept === 'HC' || dept === 'CSC' ? extraValue : null,
+        projeto_nome: dept === 'INC' ? extraValue : null,
+        projeto_numero: dept === 'ENG' ? extraValue : null
       };
 
       submitButton.disabled = true;
