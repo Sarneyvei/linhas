@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <title>Cadastro de Linha Corporativa</title>
+  <style>
+    :root {
+      --bg: #101216;
+      --panel: #191c22;
+      --panel-2: #20242c;
+      --text: #f3f4f6;
+      --muted: #a5abb6;
+      --line: #343a45;
+      --orange: #e6681c;
+      --orange-hover: #f47a2d;
+      --danger: #ff7777;
+      --success: #7ed6a3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 36px 16px;
+      background: radial-gradient(ellipse at top, #242832 0%, var(--bg) 55%);
+      color: var(--text);
+      font: 15px/1.5 Inter, "Segoe UI", Arial, sans-serif;
+    }
+    .container { width: min(720px, 100%); margin: 0 auto; }
+    .brand { color: var(--orange); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 6px; font-size: clamp(25px, 5vw, 34px); line-height: 1.15; }
+    .intro { color: var(--muted); margin: 0 0 24px; }
+    .card {
+      background: rgba(25, 28, 34, .96);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: clamp(18px, 4vw, 28px);
+      box-shadow: 0 18px 55px rgba(0,0,0,.25);
+    }
+    .section-title { margin: 0 0 18px; font-size: 16px; }
+    .field { margin-bottom: 19px; }
+    label { display: block; margin-bottom: 7px; font-weight: 650; }
+    .hint { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+    input, select {
+      width: 100%;
+      min-height: 47px;
+      padding: 11px 13px;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      font: inherit;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(230,104,28,.15); }
+    input::placeholder { color: #777f8c; }
+    select:disabled, input:disabled { opacity: .48; cursor: not-allowed; }
+    .choice-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .choice {
+      display: flex; align-items: center; gap: 9px; min-height: 48px;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--panel-2); cursor: pointer; font-weight: 500;
+    }
+    .choice input { width: 17px; min-height: auto; height: 17px; margin: 0; accent-color: var(--orange); }
+    .conditional {
+      margin-top: 21px; padding: 18px; border: 1px solid #4a3428;
+      border-radius: 12px; background: rgba(230,104,28,.055);
+    }
+    .conditional[hidden], [hidden] { display: none !important; }
+    .conditional h2 { margin: 0 0 16px; font-size: 15px; }
+    .notice {
+      margin: 16px 0 0; padding: 12px 14px; border-radius: 9px;
+      color: #ffd3b8; background: rgba(230,104,28,.10); border: 1px solid rgba(230,104,28,.25);
+      font-size: 13px;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 24px; }
+    button {
+      min-height: 47px; padding: 11px 18px; border: 0; border-radius: 9px;
+      font: inherit; font-weight: 750; cursor: pointer;
+    }
+    .primary { flex: 1; color: #fff; background: var(--orange); }
+    .primary:hover { background: var(--orange-hover); }
+    .secondary { color: var(--text); background: #303641; }
+    .result {
+      margin-top: 20px; padding: 18px; border: 1px solid #315b43;
+      border-radius: 12px; background: rgba(52,145,91,.09);
+    }
+    .result h2 { margin: 0 0 8px; color: var(--success); font-size: 16px; }
+    .result p { margin: 5px 0; overflow-wrap: anywhere; }
+    .result code {
+      display: block; margin-top: 12px; padding: 12px; border-radius: 8px;
+      background: #11151a; color: #f4c5a8; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .error { color: var(--danger); font-size: 13px; margin-top: 6px; }
+    footer { margin: 18px 0 0; text-align: center; color: #7f8793; font-size: 12px; }
+    @media (max-width: 520px) {
+      body { padding: 24px 12px; }
+      .choice-row { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="brand">Cadastro interno</div>
+    <h1>Cadastro de linha - Normatel</h1>
+    <p class="intro">Preencha as informações abaixo. Os campos serão exibidos conforme o departamento e o tipo de linha selecionados.</p>
+
+    <form class="card" id="registrationForm" novalidate>
+      <h2 class="section-title">1. Identificação</h2>
+
+      <div class="field">
+        <label for="department">Departamento</label>
+        <select id="department" name="department" required>
+          <option value="">Selecione o departamento</option>
+          <option value="HC">HC</option>
+          <option value="INC">INC</option>
+          <option value="ENG">ENG</option>
+          <option value="CSC">CSC</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Tipo de linha</label>
+        <div class="choice-row">
+          <label class="choice"><input type="radio" name="lineType" value="Pessoal"> Pessoal</label>
+          <label class="choice"><input type="radio" name="lineType" value="Corporativa"> Corporativa</label>
+        </div>
+      </div>
+
+      <div id="corporateFields" class="conditional" hidden>
+        <h2>2. Dados da linha corporativa</h2>
+
+        <div class="field">
+          <label for="phone">Número do celular com DDD</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric"
+                 autocomplete="tel" maxlength="12" placeholder="085981509667">
+          <span class="hint">Digite somente os 12 números, incluindo o zero inicial e o DDD. Exemplo: 085981509667.</span>
+          <div class="error" id="phoneError" aria-live="polite"></div>
+        </div>
+
+        <div class="field">
+          <label for="owner">Nome completo do responsável</label>
+          <input id="owner" name="owner" type="text" autocomplete="name"
+                 placeholder="Ex.: Francisco Vauliene Sousa Ferreira">
+          <span class="hint">O nome será padronizado automaticamente ao sair do campo.</span>
+        </div>
+
+        <div class="field" id="sectorField" hidden>
+          <label for="sector">Setor</label>
+          <input id="sector" name="sector" type="text" placeholder="Informe o setor">
+        </div>
+
+        <div class="field" id="projectNameField" hidden>
+          <label for="projectName">Nome do projeto</label>
+          <input id="projectName" name="projectName" type="text"
+                 placeholder="Informe o nome do projeto">
+          <span class="hint">Somente letras e espaços. Números não serão aceitos.</span>
+        </div>
+
+        <div class="field" id="projectNumberField" hidden>
+          <label for="projectNumber">Número do projeto</label>
+          <input id="projectNumber" name="projectNumber" type="text"
+                 inputmode="numeric" maxlength="3" placeholder="Ex.: 732">
+          <span class="hint">Exatamente 3 dígitos numéricos. Exemplo: 732.</span>
+        </div>
+      </div>
+
+      <div id="personalNotice" class="notice" hidden>
+        Linha pessoal selecionada. Os campos de número corporativo, responsável e projeto/setor ficam bloqueados.
+      </div>
+
+      <div class="actions">
+        <button class="primary" type="submit">Validar cadastro</button>
+        <button class="secondary" type="reset">Limpar</button>
+      </div>
+
+      <div id="result" class="result" hidden aria-live="polite">
+        <h2>Cadastro validado</h2>
+        <p id="resultSummary"></p>
+        <code id="resultRecord"></code>
+        <p class="hint">Demonstração local: nenhuma informação foi enviada ou gravada em um banco de dados.</p>
+        <button class="secondary" type="button" id="copyButton">Copiar resumo</button>
+      </div>
+    </form>
+
+    <footer>Formulário de demonstração • Integração com banco de dados será configurada posteriormente.</footer>
+  </main>
+
+  <script>
+    const form = document.getElementById('registrationForm');
+    const department = document.getElementById('department');
+    const corporateFields = document.getElementById('corporateFields');
+    const personalNotice = document.getElementById('personalNotice');
+    const phone = document.getElementById('phone');
+    const owner = document.getElementById('owner');
+    const sector = document.getElementById('sector');
+    const projectName = document.getElementById('projectName');
+    const projectNumber = document.getElementById('projectNumber');
+    const result = document.getElementById('result');
+
+    const departmentFields = {
+      HC: 'sector',
+      CSC: 'sector',
+      INC: 'projectName',
+      ENG: 'projectNumber'
+    };
+
+    function selectedType() {
+      return form.querySelector('input[name="lineType"]:checked')?.value || '';
+    }
+
+    function setFieldEnabled(element, enabled) {
+      element.disabled = !enabled;
+      element.required = enabled;
+      if (!enabled) element.value = '';
+    }
+
+    function updateForm() {
+      const type = selectedType();
+      const dept = department.value;
+      const isCorporate = type === 'Corporativa';
+      const isPersonal = type === 'Pessoal';
+
+      corporateFields.hidden = !isCorporate;
+      personalNotice.hidden = !isPersonal;
+
+      [phone, owner, sector, projectName, projectNumber].forEach(el => setFieldEnabled(el, false));
+
+      document.getElementById('sectorField').hidden = true;
+      document.getElementById('projectNameField').hidden = true;
+      document.getElementById('projectNumberField').hidden = true;
+
+      if (isCorporate) {
+        setFieldEnabled(phone, true);
+        setFieldEnabled(owner, true);
+
+        const field = departmentFields[dept];
+        if (field === 'sector') {
+          document.getElementById('sectorField').hidden = false;
+          setFieldEnabled(sector, true);
+        } else if (field === 'projectName') {
+          document.getElementById('projectNameField').hidden = false;
+          setFieldEnabled(projectName, true);
+        } else if (field === 'projectNumber') {
+          document.getElementById('projectNumberField').hidden = false;
+          setFieldEnabled(projectNumber, true);
+        }
+      }
+
+      result.hidden = true;
+      document.getElementById('phoneError').textContent = '';
+    }
+
+    department.addEventListener('change', updateForm);
+    form.querySelectorAll('input[name="lineType"]').forEach(el => el.addEventListener('change', updateForm));
+
+    phone.addEventListener('input', () => {
+      phone.value = phone.value.replace(/\D/g, '').slice(0, 12);
+      document.getElementById('phoneError').textContent = '';
+    });
+
+    projectNumber.addEventListener('input', () => {
+      projectNumber.value = projectNumber.value.replace(/\D/g, '').slice(0, 3);
+    });
+
+    function titleCaseName(value) {
+      const particles = new Set(['da', 'das', 'de', 'do', 'dos', 'e']);
+      return value
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLocaleLowerCase('pt-BR')
+        .split(' ')
+        .map((word, index) => {
+          if (index > 0 && particles.has(word)) return word;
+          return word.charAt(0).toLocaleUpperCase('pt-BR') + word.slice(1);
+        })
+        .join(' ');
+    }
+
+    owner.addEventListener('blur', () => {
+      owner.value = titleCaseName(owner.value);
+    });
+
+    projectName.addEventListener('input', () => {
+      projectName.value = projectName.value.replace(/[^\p{L}\s'-]/gu, '').replace(/\s{2,}/g, ' ');
+    });
+
+    function validatePhone(value) {
+      return /^0\d{2}9\d{8}$/.test(value);
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      result.hidden = true;
+
+      const dept = department.value;
+      const type = selectedType();
+
+      if (!dept) {
+        alert('Selecione o departamento.');
+        department.focus();
+        return;
+      }
+      if (!type) {
+        alert('Selecione se a linha é pessoal ou corporativa.');
+        return;
+      }
+
+      if (type === 'Pessoal') {
+        document.getElementById('resultSummary').textContent =
+          `Departamento: ${dept} • Tipo de linha: Pessoal. Os demais campos não se aplicam.`;
+        document.getElementById('resultRecord').textContent =
+          `${dept} - Linha Pessoal`;
+        result.hidden = false;
+        return;
+      }
+
+      phone.value = phone.value.replace(/\D/g, '');
+      if (!validatePhone(phone.value)) {
+        document.getElementById('phoneError').textContent =
+          'Informe 12 dígitos no padrão 0 + DDD + número de celular. Exemplo: 085981505566.';
+        phone.focus();
+        return;
+      }
+
+      owner.value = titleCaseName(owner.value);
+      if (!owner.value || !/^[\p{L}][\p{L}\s'-]*$/u.test(owner.value)) {
+        alert('Informe o nome completo do responsável, utilizando apenas letras.');
+        owner.focus();
+        return;
+      }
+
+      let extraLabel = '';
+      let extraValue = '';
+      if (dept === 'HC' || dept === 'CSC') {
+        extraLabel = 'Setor';
+        extraValue = sector.value.trim();
+        if (!extraValue) {
+          alert('Informe o setor.');
+          sector.focus();
+          return;
+        }
+      } else if (dept === 'INC') {
+        extraLabel = 'Projeto';
+        extraValue = projectName.value.trim();
+        if (!extraValue || !/^[\p{L}\s'-]+$/u.test(extraValue)) {
+          alert('Informe o nome do projeto usando somente letras.');
+          projectName.focus();
+          return;
+        }
+      } else if (dept === 'ENG') {
+        extraLabel = 'Projeto';
+        extraValue = projectNumber.value.trim();
+        if (!/^\d{3}$/.test(extraValue)) {
+          alert('O número do projeto deve conter exatamente 3 dígitos.');
+          projectNumber.focus();
+          return;
+        }
+      }
+
+      const summary = `${phone.value} | ${dept} - ${extraLabel} - ${extraValue} - ${owner.value}`;
+      document.getElementById('resultSummary').textContent =
+        `Departamento: ${dept} • Linha: Corporativa • Responsável: ${owner.value}`;
+      document.getElementById('resultRecord').textContent = summary;
+      result.hidden = false;
+    });
+
+    form.addEventListener('reset', () => {
+      setTimeout(() => {
+        updateForm();
+        result.hidden = true;
+        document.getElementById('phoneError').textContent = '';
+      }, 0);
+    });
+
+    document.getElementById('copyButton').addEventListener('click', async () => {
+      const text = document.getElementById('resultRecord').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('copyButton').textContent = 'Copiado!';
+        setTimeout(() => document.getElementById('copyButton').textContent = 'Copiar resumo', 1600);
+      } catch {
+        alert('Não foi possível copiar automaticamente. Selecione e copie o texto exibido.');
+      }
+    });
+
+    updateForm();
+  </script>
+</body>
+</html>
