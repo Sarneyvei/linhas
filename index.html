@@ -173,23 +173,28 @@
       </div>
 
       <div class="actions">
-        <button class="primary" type="submit">Validar cadastro</button>
+        <button class="primary" type="submit">Concluir cadastro</button>
         <button class="secondary" type="reset">Limpar</button>
       </div>
 
+      <p class="error" id="submissionError" aria-live="polite"></p>
+
       <div id="result" class="result" hidden aria-live="polite">
-        <h2>Cadastro validado</h2>
+        <h2>Cadastro concluído</h2>
         <p id="resultSummary"></p>
         <code id="resultRecord"></code>
-        <p class="hint">Demonstração local: nenhuma informação foi enviada ou gravada em um banco de dados.</p>
+        <p class="hint" id="resultHint"></p>
         <button class="secondary" type="button" id="copyButton">Copiar resumo</button>
       </div>
     </form>
 
-    <footer>Formulário de demonstração • Integração com banco de dados será configurada posteriormente.</footer>
+    <footer>Cadastros corporativos são salvos no Supabase. Cadastros pessoais são exibidos localmente.</footer>
   </main>
 
   <script>
+    const SUPABASE_URL = "https://lryijsqvodzpzddyhiyu.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Sue6BkFriURwsR2k5vqAMQ_BRS6GtGJ";
+
     const form = document.getElementById('registrationForm');
     const department = document.getElementById('department');
     const corporateFields = document.getElementById('corporateFields');
@@ -200,6 +205,25 @@
     const projectName = document.getElementById('projectName');
     const projectNumber = document.getElementById('projectNumber');
     const result = document.getElementById('result');
+    const submissionError = document.getElementById('submissionError');
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    async function enviarCadastroSupabase(payload) {
+      const resposta = await fetch(`${SUPABASE_URL}/rest/v1/linhas_corporativas`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resposta.ok) {
+        const detalhe = await resposta.text();
+        throw new Error(`Erro Supabase (${resposta.status}): ${detalhe}`);
+      }
+    }
 
     const departmentFields = {
       HC: 'sector',
@@ -292,9 +316,10 @@
       return /^0\d{2}9\d{8}$/.test(value);
     }
 
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       result.hidden = true;
+      submissionError.textContent = '';
 
       const dept = department.value;
       const type = selectedType();
@@ -314,6 +339,8 @@
           `Departamento: ${dept} • Tipo de linha: Pessoal. Os demais campos não se aplicam.`;
         document.getElementById('resultRecord').textContent =
           `${dept} - Linha Pessoal`;
+        document.getElementById('resultHint').textContent =
+          'Cadastro pessoal exibido localmente; nenhum dado foi enviado ao banco.';
         result.hidden = false;
         return;
       }
@@ -361,10 +388,36 @@
         }
       }
 
+      const payload = {
+        department: dept,
+        line_type: type,
+        phone: phone.value,
+        owner: owner.value,
+        sector: dept === 'HC' || dept === 'CSC' ? extraValue : null,
+        project_name: dept === 'INC' ? extraValue : null,
+        project_number: dept === 'ENG' ? extraValue : null
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Enviando...';
+      try {
+        await enviarCadastroSupabase(payload);
+      } catch (error) {
+        submissionError.textContent = error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar o cadastro no Supabase.';
+        return;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Concluir cadastro';
+      }
+
       const summary = `${phone.value} | ${dept} - ${extraLabel} - ${extraValue} - ${owner.value}`;
       document.getElementById('resultSummary').textContent =
         `Departamento: ${dept} • Linha: Corporativa • Responsável: ${owner.value}`;
       document.getElementById('resultRecord').textContent = summary;
+      document.getElementById('resultHint').textContent =
+        'Cadastro corporativo salvo no Supabase.';
       result.hidden = false;
     });
 
@@ -372,6 +425,7 @@
       setTimeout(() => {
         updateForm();
         result.hidden = true;
+        submissionError.textContent = '';
         document.getElementById('phoneError').textContent = '';
       }, 0);
     });
