@@ -297,7 +297,7 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURAÇÃO DO SUPABASE (COLE SUA URL E ANON KEY AQUI)
+    // 1. CONFIGURAÇÃO DO SUPABASE (CHAVES REAIS DO SEU PROJETO)
     // =========================================================================
     const SUPABASE_URL = 'https://lryijsqvodzpzddyhiyu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Sue6BkFriURwsR2k5vqAMQ_BRS6GtGJ';
@@ -384,7 +384,9 @@
       registrosFiltrados = todosRegistros.filter(r => {
         const d = (r.departamento || '').toUpperCase();
         const t = (r.tipo || r.tipo_linha || '').toLowerCase();
-        const textoLinha = `${r.linha || r.telefone || ''} ${r.responsavel || ''} ${r.setor || ''} ${r.projeto || ''}`.toLowerCase();
+        const tel = r.linha || r.linha_telefone || r.telefone || '';
+        const resp = r.responsavel || r.nome_usuario || '';
+        const textoLinha = `${tel} ${resp} ${r.setor || ''} ${r.projeto || ''}`.toLowerCase();
 
         if (depto && d !== depto) return false;
         if (tipo && t !== tipo) return false;
@@ -398,12 +400,14 @@
       const tbody = document.getElementById('tabelaCorpo');
       tbody.innerHTML = registrosFiltrados.map(r => {
         const dataFmt = r.created_at ? new Date(r.created_at).toLocaleDateString('pt-BR') : '—';
+        const tel = r.linha || r.linha_telefone || r.telefone || '—';
+        const resp = r.responsavel || r.nome_usuario || '—';
         return `
           <tr>
             <td><span class="badge">${(r.departamento || '—').toUpperCase()}</span></td>
             <td>${r.tipo || r.tipo_linha || 'Corporativa'}</td>
-            <td>${r.linha || r.telefone || '—'}</td>
-            <td>${r.responsavel || '—'}</td>
+            <td>${tel}</td>
+            <td>${resp}</td>
             <td>${r.setor || '—'}</td>
             <td>${r.projeto || '—'}</td>
             <td>${dataFmt}</td>
@@ -424,8 +428,8 @@
       const linhas = registrosFiltrados.map(r => [
         r.departamento || '',
         r.tipo || r.tipo_linha || '',
-        r.linha || r.telefone || '',
-        r.responsavel || '',
+        r.linha || r.linha_telefone || r.telefone || '',
+        r.responsavel || r.nome_usuario || '',
         r.setor || '',
         r.projeto || ''
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
@@ -454,7 +458,6 @@
     // =========================================================================
     function normalizarTelefone(num) {
       const digitos = String(num || '').replace(/\D/g, '').replace(/^0+/, '');
-      // Mantém os últimos 11 dígitos (DDD + 9 dígitos) ou 10 dígitos (fixo/antigo)
       return digitos.length > 11 ? digitos.slice(-11) : digitos;
     }
 
@@ -504,14 +507,13 @@
         const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
         const linhasVisuais = await extrairLinhasVisuaisPDF(pdf);
 
-        // Cria dicionário O(1) para busca instantânea nas 722+ linhas
         const mapaContatos = new Map();
         todosRegistros.forEach(reg => {
-          const tel = normalizarTelefone(reg.linha || reg.telefone);
+          const tel = normalizarTelefone(reg.linha || reg.linha_telefone || reg.telefone);
           if (tel) {
             mapaContatos.set(tel, {
               depto: (reg.departamento || '').toUpperCase(),
-              resp: reg.responsavel || 'Sem nome'
+              resp: reg.responsavel || reg.nome_usuario || 'Sem nome'
             });
           }
         });
@@ -520,7 +522,6 @@
         const regexTel = /\(?0?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/;
         const regexVal = /(?:R\$\s*)?(-?\d{1,3}(?:\.\d{3})*,\d{2})/g;
 
-        // Agrupa por número caso a mesma linha apareça em mais de um bloco no PDF
         const acumuladoPorNumero = new Map();
 
         for (const linha of linhasVisuais) {
@@ -567,7 +568,6 @@
           });
         });
 
-        // Ordena do maior consumo para o menor
         itensFaturaExtraidos.sort((a, b) => b.valor - a.valor);
 
         const totalGeral = totais.CSC + totais.ENG + totais.HC + totais.INC + totais.PENDENTE;
