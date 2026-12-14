@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Painel de Linhas | Normatel</title>
+<style>
+:root{--bg:#101216;--panel:#191c22;--panel2:#20242c;--text:#f3f4f6;--muted:#a5abb6;--line:#343a45;--orange:#e6681c;--orange2:#f47a2d;--red:#ff7777;--green:#7ed6a3}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#242832 0%,var(--bg) 55%);color:var(--text);font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;font-weight:700}
+.primary{background:var(--orange);color:white}.primary:hover{background:var(--orange2)}.secondary{background:#303641;color:var(--text)}button:disabled{opacity:.55;cursor:wait}
+.wrap{width:min(1440px,calc(100% - 36px));margin:0 auto;padding:28px 0 48px}.brand{color:var(--orange);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(25px,4vw,34px);margin:5px 0}.sub{color:var(--muted);margin:0 0 24px}
+.card{background:rgba(25,28,34,.96);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 14px 40px #0003}
+.login{max-width:430px;margin:8vh auto}.field{margin:14px 0}label{display:block;margin-bottom:6px;font-weight:650}
+input,select{width:100%;min-height:43px;padding:10px 12px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;outline:none}
+input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #e6681c25}
+.error{color:var(--red);font-size:13px;margin-top:10px}.muted{color:var(--muted)}.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.top-actions{display:flex;gap:9px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:4px;font-variant-numeric:tabular-nums}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 190px 190px auto;gap:10px;margin:16px 0}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#c7cbd2;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#20242c;position:sticky;top:0}td{font-size:13px}tbody tr:hover{background:#ffffff08}tbody tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#e6681c1c;color:#ffb184;font-size:11px;font-weight:750}
+.empty{text-align:center;color:var(--muted);padding:30px}.foot{color:#7f8793;font-size:12px;text-align:center;margin-top:17px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
+@media(max-width:520px){.wrap{width:calc(100% - 24px);padding-top:20px}.topbar{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section id="loginView" class="login card">
+ <div class="brand">Normatel • Controle interno</div>
+ <h1>Painel de linhas</h1>
+ <p class="sub">Entre com sua conta autorizada para consultar os cadastros corporativos.</p>
+ <form id="loginForm">
+  <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button class="primary" id="loginButton" type="submit" style="width:100%">Entrar</button>
+  <p id="loginError" class="error" role="alert"></p>
+ </form>
+</section>
+<section id="dashboard" class="hidden">
+ <header class="topbar">
+  <div><div class="brand">Normatel • Controle interno</div><h1>Painel de linhas corporativas</h1><p class="sub" style="margin:0">Consulta dos registros enviados pelo formulário.</p></div>
+  <div class="top-actions"><button class="secondary" id="refreshButton">Atualizar dados</button><button class="secondary" id="logoutButton">Sair</button></div>
+ </header>
+ <div class="stats">
+  <div class="stat"><span>Registros encontrados</span><strong id="total">—</strong></div>
+  <div class="stat"><span>Departamento HC</span><strong id="hc">—</strong></div>
+  <div class="stat"><span>Departamento INC</span><strong id="inc">—</strong></div>
+  <div class="stat"><span>Departamento ENG + CSC</span><strong id="outros">—</strong></div>
+ </div>
+ <section class="card">
+  <div class="topbar" style="margin:0"><div><h2 style="font-size:17px;margin:0">Cadastros recebidos</h2><span id="status" class="muted">Carregando registros...</span></div><button class="primary" id="exportButton">Exportar CSV</button></div>
+  <div class="toolbar">
+   <input id="search" type="search" placeholder="Buscar número, responsável, setor ou projeto...">
+   <select id="departmentFilter"><option value="">Todos os departamentos</option><option>HC</option><option>INC</option><option>ENG</option><option>CSC</option></select>
+   <select id="typeFilter"><option value="">Todos os tipos</option><option>Corporativa</option><option>Pessoal</option></select>
+   <button class="secondary" id="clearFilters">Limpar filtros</button>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Departamento</th><th>Tipo</th><th>Linha</th><th>Responsável</th><th>Setor</th><th>Projeto</th><th>Data do registro</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Aguardando dados...</td></tr></tbody></table></div>
+ </section>
+ <p class="foot">Painel de consulta • Os dados permanecem armazenados no Supabase.</p>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://lryijsqvodzpzddyhiyu.supabase.co';
+const SUPABASE_KEY='sb_publishable_Sue6BkFriURwsR2k5vqAMQ_BRS6GtGJ';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let records=[];
+const loginView=$('loginView'),dashboard=$('dashboard');
+function showDashboard(show){loginView.classList.toggle('hidden',show);dashboard.classList.toggle('hidden',!show)}
+function dateValue(row){return row.created_at||row.data_cadastro||row.inserted_at||''}
+function formatDate(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('pt-BR')}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function extraProject(row){return row.projeto_nome||row.projeto_numero||'—'}
+function filtered(){const q=$('search').value.trim().toLocaleLowerCase('pt-BR'),dep=$('departmentFilter').value,type=$('typeFilter').value;return records.filter(r=>{const hay=[r.departamento,r.tipo_linha,r.linha_telefone,r.nome_usuario,r.setor,r.projeto_nome,r.projeto_numero].join(' ').toLocaleLowerCase('pt-BR');return(!q||hay.includes(q))&&(!dep||r.departamento===dep)&&(!type||r.tipo_linha===type)})}
+function render(){const list=filtered();$('total').textContent=records.length;$('hc').textContent=records.filter(r=>r.departamento==='HC').length;$('inc').textContent=records.filter(r=>r.departamento==='INC').length;$('outros').textContent=records.filter(r=>['ENG','CSC'].includes(r.departamento)).length;$('status').textContent=list.length+' registro(s) exibido(s) de '+records.length+' carregado(s).';$('rows').innerHTML=list.length?list.map(r=>'<tr><td><span class="tag">'+escapeHtml(r.departamento||'—')+'</span></td><td>'+escapeHtml(r.tipo_linha||'—')+'</td><td>'+escapeHtml(r.linha_telefone||'—')+'</td><td>'+escapeHtml(r.nome_usuario||'—')+'</td><td>'+escapeHtml(r.setor||'—')+'</td><td>'+escapeHtml(extraProject(r))+'</td><td>'+escapeHtml(formatDate(dateValue(r)))+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">Nenhum registro corresponde aos filtros.</td></tr>'}
+async function loadRecords(){ $('status').textContent='Consultando Supabase...';$('refreshButton').disabled=true;try{const {data,error}=await supabase.from('linhas_corporativas').select('*').limit(1000);if(error)throw error;records=(data||[]).sort((a,b)=>new Date(dateValue(b)||0)-new Date(dateValue(a)||0));render();}catch(e){$('status').textContent='Não foi possível consultar os registros.';$('rows').innerHTML='<tr><td colspan="7" class="empty">'+escapeHtml(e.message||'Erro ao carregar dados.')+'</td></tr>';}finally{$('refreshButton').disabled=false}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginButton').disabled=true;$('loginButton').textContent='Validando...';try{const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;showDashboard(true);await loadRecords()}catch(err){$('loginError').textContent=err.message||'Não foi possível entrar. Verifique seu e-mail e senha.'}finally{$('loginButton').disabled=false;$('loginButton').textContent='Entrar'}});
+$('logoutButton').addEventListener('click',async()=>{await supabase.auth.signOut();records=[];showDashboard(false)});
+$('refreshButton').addEventListener('click',loadRecords);
+['search','departmentFilter','typeFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('clearFilters').addEventListener('click',()=>{$('search').value='';$('departmentFilter').value='';$('typeFilter').value='';render()});
+$('exportButton').addEventListener('click',()=>{const list=filtered();const cols=['departamento','tipo_linha','linha_telefone','nome_usuario','setor','projeto_nome','projeto_numero','created_at'];const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\uFEFF'+[cols.join(';'),...list.map(r=>cols.map(c=>quote(r[c])).join(';'))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='cadastros-linhas-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url)});
+const {data:{session}}=await supabase.auth.getSession();if(session){showDashboard(true);await loadRecords()}
+supabase.auth.onAuthStateChange((_event,session)=>{if(!session)showDashboard(false)});
+</script>
+</body>
+</html>
