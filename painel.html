@@ -1,95 +1,643 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111318">
-<title>Painel de Linhas | Normatel</title>
-<style>
-:root{--bg:#101216;--panel:#191c22;--panel2:#20242c;--text:#f3f4f6;--muted:#a5abb6;--line:#343a45;--orange:#e6681c;--orange2:#f47a2d;--red:#ff7777;--green:#7ed6a3}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#242832 0%,var(--bg) 55%);color:var(--text);font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;font-weight:700}
-.primary{background:var(--orange);color:white}.primary:hover{background:var(--orange2)}.secondary{background:#303641;color:var(--text)}button:disabled{opacity:.55;cursor:wait}
-.wrap{width:min(1440px,calc(100% - 36px));margin:0 auto;padding:28px 0 48px}.brand{color:var(--orange);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-h1{font-size:clamp(25px,4vw,34px);margin:5px 0}.sub{color:var(--muted);margin:0 0 24px}
-.card{background:rgba(25,28,34,.96);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 14px 40px #0003}
-.login{max-width:430px;margin:8vh auto}.field{margin:14px 0}label{display:block;margin-bottom:6px;font-weight:650}
-input,select{width:100%;min-height:43px;padding:10px 12px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;outline:none}
-input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #e6681c25}
-.error{color:var(--red);font-size:13px;margin-top:10px}.muted{color:var(--muted)}.hidden{display:none!important}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.top-actions{display:flex;gap:9px;align-items:center}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:4px;font-variant-numeric:tabular-nums}
-.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 190px 190px auto;gap:10px;margin:16px 0}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
-table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#c7cbd2;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#20242c;position:sticky;top:0}td{font-size:13px}tbody tr:hover{background:#ffffff08}tbody tr:last-child td{border-bottom:0}
-.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#e6681c1c;color:#ffb184;font-size:11px;font-weight:750}
-.empty{text-align:center;color:var(--muted);padding:30px}.foot{color:#7f8793;font-size:12px;text-align:center;margin-top:17px}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
-@media(max-width:520px){.wrap{width:calc(100% - 24px);padding-top:20px}.topbar{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Linhas | Normatel</title>
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- PDF.js para leitura local da fatura -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #16181d;
+      --card-hover: #1d2027;
+      --border: #262932;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --warn: #fbbf24;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    /* Tela de Login */
+    #loginBox {
+      max-width: 400px; margin: 80px auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 14px; padding: 28px;
+    }
+    #loginBox h2 { margin: 0 0 8px 0; font-size: 20px; }
+    #loginBox p { margin: 0 0 20px 0; color: var(--muted); font-size: 13px; }
+    .input-group { margin-bottom: 14px; }
+    .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; background: #101216; border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    /* Botões */
+    .btn {
+      background: var(--card-hover); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: #3f4452; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* Cabeçalho */
+    .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    h1 { margin: 4px 0; font-size: 26px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+    .header-actions { display: flex; gap: 8px; }
+
+    /* Abas */
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 18px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Cards de Indicadores */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .stat-money { font-size: 18px; font-weight: 700; margin-top: 6px; color: #fff; }
+
+    /* Painel Principal */
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .filters { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 768px) { .filters { grid-template-columns: 1fr; } }
+
+    /* Tabela */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; padding: 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid #1f222b; }
+    tr:hover td { background: #1a1d24; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px;
+      font-weight: 700; background: rgba(249, 115, 22, 0.15); color: var(--accent);
+    }
+    .badge-warn { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+
+    /* Fatura / Conferência */
+    .fatura-summary {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; background: #121419; border: 1px solid var(--border); padding: 14px 16px; border-radius: 10px; margin-bottom: 16px;
+    }
+    .conferencia-list { max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .conf-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+      border-bottom: 1px solid #1f222b; font-size: 13px; gap: 10px;
+    }
+    .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  </style>
 </head>
 <body>
-<main class="wrap">
-<section id="loginView" class="login card">
- <div class="brand">Normatel • Controle interno</div>
- <h1>Painel de linhas</h1>
- <p class="sub">Entre com sua conta autorizada para consultar os cadastros corporativos.</p>
- <form id="loginForm">
-  <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div>
-  <div class="field"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required></div>
-  <button class="primary" id="loginButton" type="submit" style="width:100%">Entrar</button>
-  <p id="loginError" class="error" role="alert"></p>
- </form>
-</section>
-<section id="dashboard" class="hidden">
- <header class="topbar">
-  <div><div class="brand">Normatel • Controle interno</div><h1>Painel de linhas corporativas</h1><p class="sub" style="margin:0">Consulta dos registros enviados pelo formulário.</p></div>
-  <div class="top-actions"><button class="secondary" id="refreshButton">Atualizar dados</button><button class="secondary" id="logoutButton">Sair</button></div>
- </header>
- <div class="stats">
-  <div class="stat"><span>Registros encontrados</span><strong id="total">—</strong></div>
-  <div class="stat"><span>Departamento HC</span><strong id="hc">—</strong></div>
-  <div class="stat"><span>Departamento INC</span><strong id="inc">—</strong></div>
-  <div class="stat"><span>Departamento ENG + CSC</span><strong id="outros">—</strong></div>
- </div>
- <section class="card">
-  <div class="topbar" style="margin:0"><div><h2 style="font-size:17px;margin:0">Cadastros recebidos</h2><span id="status" class="muted">Carregando registros...</span></div><button class="primary" id="exportButton">Exportar CSV</button></div>
-  <div class="toolbar">
-   <input id="search" type="search" placeholder="Buscar número, responsável, setor ou projeto...">
-   <select id="departmentFilter"><option value="">Todos os departamentos</option><option>HC</option><option>INC</option><option>ENG</option><option>CSC</option></select>
-   <select id="typeFilter"><option value="">Todos os tipos</option><option>Corporativa</option><option>Pessoal</option></select>
-   <button class="secondary" id="clearFilters">Limpar filtros</button>
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginBox" style="display: none;">
+    <div class="eyebrow">NORMATEL • CONTROLE INTERNO</div>
+    <h2>Acesso ao Painel</h2>
+    <p>Entre com seu e-mail e senha cadastrados no Supabase.</p>
+    <form id="loginForm">
+      <div class="input-group">
+        <label>E-mail</label>
+        <input type="email" id="emailInput" required placeholder="seu.email@normatel.com.br" />
+      </div>
+      <div class="input-group">
+        <label>Senha</label>
+        <input type="password" id="senhaInput" required placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
+      <div id="loginErro" style="color: var(--danger); font-size: 12px; margin-top: 10px;"></div>
+    </form>
   </div>
-  <div class="table-wrap"><table><thead><tr><th>Departamento</th><th>Tipo</th><th>Linha</th><th>Responsável</th><th>Setor</th><th>Projeto</th><th>Data do registro</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Aguardando dados...</td></tr></tbody></table></div>
- </section>
- <p class="foot">Painel de consulta • Os dados permanecem armazenados no Supabase.</p>
-</section>
-</main>
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const SUPABASE_URL='https://lryijsqvodzpzddyhiyu.supabase.co';
-const SUPABASE_KEY='sb_publishable_Sue6BkFriURwsR2k5vqAMQ_BRS6GtGJ';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-let records=[];
-const loginView=$('loginView'),dashboard=$('dashboard');
-function showDashboard(show){loginView.classList.toggle('hidden',show);dashboard.classList.toggle('hidden',!show)}
-function dateValue(row){return row.created_at||row.data_cadastro||row.inserted_at||''}
-function formatDate(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('pt-BR')}
-function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function extraProject(row){return row.projeto_nome||row.projeto_numero||'—'}
-function filtered(){const q=$('search').value.trim().toLocaleLowerCase('pt-BR'),dep=$('departmentFilter').value,type=$('typeFilter').value;return records.filter(r=>{const hay=[r.departamento,r.tipo_linha,r.linha_telefone,r.nome_usuario,r.setor,r.projeto_nome,r.projeto_numero].join(' ').toLocaleLowerCase('pt-BR');return(!q||hay.includes(q))&&(!dep||r.departamento===dep)&&(!type||r.tipo_linha===type)})}
-function render(){const list=filtered();$('total').textContent=records.length;$('hc').textContent=records.filter(r=>r.departamento==='HC').length;$('inc').textContent=records.filter(r=>r.departamento==='INC').length;$('outros').textContent=records.filter(r=>['ENG','CSC'].includes(r.departamento)).length;$('status').textContent=list.length+' registro(s) exibido(s) de '+records.length+' carregado(s).';$('rows').innerHTML=list.length?list.map(r=>'<tr><td><span class="tag">'+escapeHtml(r.departamento||'—')+'</span></td><td>'+escapeHtml(r.tipo_linha||'—')+'</td><td>'+escapeHtml(r.linha_telefone||'—')+'</td><td>'+escapeHtml(r.nome_usuario||'—')+'</td><td>'+escapeHtml(r.setor||'—')+'</td><td>'+escapeHtml(extraProject(r))+'</td><td>'+escapeHtml(formatDate(dateValue(r)))+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">Nenhum registro corresponde aos filtros.</td></tr>'}
-async function loadRecords(){ $('status').textContent='Consultando Supabase...';$('refreshButton').disabled=true;try{const {data,error}=await supabase.from('linhas_corporativas').select('*').limit(1000);if(error)throw error;records=(data||[]).sort((a,b)=>new Date(dateValue(b)||0)-new Date(dateValue(a)||0));render();}catch(e){$('status').textContent='Não foi possível consultar os registros.';$('rows').innerHTML='<tr><td colspan="7" class="empty">'+escapeHtml(e.message||'Erro ao carregar dados.')+'</td></tr>';}finally{$('refreshButton').disabled=false}}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginButton').disabled=true;$('loginButton').textContent='Validando...';try{const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;showDashboard(true);await loadRecords()}catch(err){$('loginError').textContent=err.message||'Não foi possível entrar. Verifique seu e-mail e senha.'}finally{$('loginButton').disabled=false;$('loginButton').textContent='Entrar'}});
-$('logoutButton').addEventListener('click',async()=>{await supabase.auth.signOut();records=[];showDashboard(false)});
-$('refreshButton').addEventListener('click',loadRecords);
-['search','departmentFilter','typeFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
-$('clearFilters').addEventListener('click',()=>{$('search').value='';$('departmentFilter').value='';$('typeFilter').value='';render()});
-$('exportButton').addEventListener('click',()=>{const list=filtered();const cols=['departamento','tipo_linha','linha_telefone','nome_usuario','setor','projeto_nome','projeto_numero','created_at'];const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\uFEFF'+[cols.join(';'),...list.map(r=>cols.map(c=>quote(r[c])).join(';'))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='cadastros-linhas-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url)});
-const {data:{session}}=await supabase.auth.getSession();if(session){showDashboard(true);await loadRecords()}
-supabase.auth.onAuthStateChange((_event,session)=>{if(!session)showDashboard(false)});
-</script>
+
+  <!-- PAINEL AUTENTICADO -->
+  <div id="appContainer" class="container" style="display: none;">
+    <div class="header">
+      <div>
+        <div class="eyebrow">NORMATEL • CONTROLE INTERNO</div>
+        <h1>Painel de linhas corporativas</h1>
+        <p class="subtitle">Consulta dos registros e rateio mensal de consumo por departamento.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="carregarDados()">Atualizar dados</button>
+        <button class="btn" onclick="sair()">Sair</button>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO DE ABAS -->
+    <div class="tabs">
+      <button id="tabBtnCadastros" class="tab-btn active" onclick="mudarAba('cadastros')">Cadastros recebidos</button>
+      <button id="tabBtnFatura" class="tab-btn" onclick="mudarAba('fatura')">Rateio de Fatura (PDF)</button>
+    </div>
+
+    <!-- ABA 1: CADASTROS -->
+    <div id="abaCadastros">
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Registros encontrados</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Departamento HC</div>
+          <div class="stat-value" id="statHC">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Departamento INC</div>
+          <div class="stat-value" id="statINC">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Departamento ENG + CSC</div>
+          <div class="stat-value" id="statEngCsc">0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 style="margin: 0 0 4px 0;">Cadastros recebidos</h3>
+            <span id="contadorFiltro" style="font-size: 13px; color: var(--muted);">0 registro(s) exibido(s).</span>
+          </div>
+          <button class="btn btn-primary" onclick="exportarCSV()">Exportar CSV</button>
+        </div>
+
+        <div class="filters">
+          <input type="text" id="buscaInput" placeholder="Buscar número, responsável, setor ou projeto..." oninput="aplicarFiltros()" />
+          <select id="filtroDepto" onchange="aplicarFiltros()">
+            <option value="">Todos os departamentos</option>
+            <option value="HC">HC</option>
+            <option value="INC">INC</option>
+            <option value="ENG">ENG</option>
+            <option value="CSC">CSC</option>
+          </select>
+          <select id="filtroTipo" onchange="aplicarFiltros()">
+            <option value="">Todos os tipos</option>
+            <option value="Corporativa">Corporativa</option>
+            <option value="Pessoal">Pessoal</option>
+          </select>
+          <button class="btn" onclick="limparFiltros()">Limpar filtros</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>DEPARTAMENTO</th>
+                <th>TIPO</th>
+                <th>LINHA</th>
+                <th>RESPONSÁVEL</th>
+                <th>SETOR</th>
+                <th>PROJETO</th>
+                <th>DATA DO REGISTRO</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaCorpo"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 2: RATEIO DE FATURA PDF -->
+    <div id="abaFatura" style="display: none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 style="margin: 0 0 4px 0;">Rateio Mensal de Consumo (PDF)</h3>
+            <p style="margin: 0; font-size: 13px; color: var(--muted);">
+              Suporta faturas com 700+ linhas. Cruza cada número com o cadastro atual e soma apenas o consumo.
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <label for="faturaPdfInput" class="btn btn-primary" style="display: inline-block;">
+              📄 Subir Fatura (PDF)
+            </label>
+            <input type="file" id="faturaPdfInput" accept="application/pdf" style="display: none;" />
+            <button class="btn" id="btnCopiarResumo" onclick="copiarResumo()" style="display: none;">Copiar resumo</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px;">
+          <label style="color: var(--muted); display: flex; align-items: center; gap: 6px;">
+            Coluna de valor no PDF:
+            <select id="modoColunaPdf" style="width: auto; padding: 6px 10px; font-size: 12px;">
+              <option value="ultimo">Último valor da linha (Total/Consumo)</option>
+              <option value="penultimo">Penúltimo valor (Consumo antes do Total)</option>
+              <option value="segundo">Segundo valor da linha (Serviços/Consumo)</option>
+            </select>
+          </label>
+          <span id="statusFatura" style="color: var(--muted);">Nenhum PDF carregado.</span>
+        </div>
+
+        <!-- 4 CARDS DE DEPARTAMENTO -->
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="stat-label">CORPORATIVO – TI GERAL (CSC)</div>
+            <div class="stat-money" id="resumo-CSC">0,00% · R$ 0,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ENGENHARIA – TI ENG</div>
+            <div class="stat-money" id="resumo-ENG">0,00% · R$ 0,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">HOME CENTER – TI HC</div>
+            <div class="stat-money" id="resumo-HC">0,00% · R$ 0,00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">INCORPORAÇÕES – TI INC</div>
+            <div class="stat-money" id="resumo-INC">0,00% · R$ 0,00</div>
+          </div>
+        </div>
+
+        <!-- BARRA DE TOTAIS E PENDENTES -->
+        <div class="fatura-summary">
+          <div>
+            <span style="color: var(--muted); font-size: 13px;">Linhas sem cadastro no banco:</span>
+            <strong id="resumo-PENDENTE" style="color: var(--warn); margin-left: 6px;">0,00% · R$ 0,00 (0 linhas)</strong>
+          </div>
+          <div>
+            <span style="color: var(--muted); font-size: 13px;">Total serviços:</span>
+            <strong id="totalServicos" style="color: var(--accent); font-size: 16px; margin-left: 6px;">100% · R$ 0,00</strong>
+          </div>
+        </div>
+
+        <!-- FILTRO DA CONFERÊNCIA -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap;">
+          <strong style="font-size: 14px;">Linhas extraídas da fatura (<span id="qtdLinhasFatura">0</span>)</strong>
+          <select id="filtroConferencia" onchange="renderizarConferencia()" style="width: auto; padding: 6px 10px; font-size: 12px;">
+            <option value="TODOS">Mostrar todas as linhas</option>
+            <option value="CADASTRADAS">Apenas identificadas (CSC, ENG, HC, INC)</option>
+            <option value="PENDENTE">Apenas sem cadastro (Pendentes)</option>
+          </select>
+        </div>
+
+        <div id="listaConferencia" class="conferencia-list">
+          <div style="padding: 16px; color: var(--muted); font-size: 13px;">Suba o PDF da fatura para listar as linhas aqui.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">Painel de consulta • Os dados permanecem armazenados no Supabase.</div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DO SUPABASE (COLE SUA URL E ANON KEY AQUI)
+    // =========================================================================
+    const SUPABASE_URL = 'https://SEU_PROJETO.supabase.co';
+    const SUPABASE_ANON_KEY = 'SUA_CHAVE_ANON_PUBLICA_AQUI';
+    const TABELA_SUPABASE = 'linhas_corporativas';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let todosRegistros = [];
+    let registrosFiltrados = [];
+    let itensFaturaExtraidos = [];
+    let ultimoTextoResumo = '';
+
+    // =========================================================================
+    // 2. AUTENTICAÇÃO
+    // =========================================================================
+    async function verificarSessao() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'block';
+        carregarDados();
+      } else {
+        document.getElementById('loginBox').style.display = 'block';
+        document.getElementById('appContainer').style.display = 'none';
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('senhaInput').value;
+      const erroEl = document.getElementById('loginErro');
+      erroEl.textContent = '';
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        erroEl.textContent = 'Falha no login: ' + error.message;
+      } else {
+        verificarSessao();
+      }
+    });
+
+    async function sair() {
+      await supabaseClient.auth.signOut();
+      verificarSessao();
+    }
+
+    // =========================================================================
+    // 3. CONSULTA E FILTROS (ABA 1)
+    // =========================================================================
+    async function carregarDados() {
+      const { data, error } = await supabaseClient
+        .from(TABELA_SUPABASE)
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        alert('Erro ao carregar registros: ' + error.message);
+        return;
+      }
+
+      todosRegistros = data || [];
+      atualizarIndicadores();
+      aplicarFiltros();
+    }
+
+    function atualizarIndicadores() {
+      const total = todosRegistros.length;
+      const hc = todosRegistros.filter(r => (r.departamento || '').toUpperCase() === 'HC').length;
+      const inc = todosRegistros.filter(r => (r.departamento || '').toUpperCase() === 'INC').length;
+      const engCsc = todosRegistros.filter(r => ['ENG', 'CSC'].includes((r.departamento || '').toUpperCase())).length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statHC').textContent = hc;
+      document.getElementById('statINC').textContent = inc;
+      document.getElementById('statEngCsc').textContent = engCsc;
+    }
+
+    function aplicarFiltros() {
+      const termo = document.getElementById('buscaInput').value.toLowerCase().trim();
+      const depto = document.getElementById('filtroDepto').value.toUpperCase();
+      const tipo = document.getElementById('filtroTipo').value.toLowerCase();
+
+      registrosFiltrados = todosRegistros.filter(r => {
+        const d = (r.departamento || '').toUpperCase();
+        const t = (r.tipo || r.tipo_linha || '').toLowerCase();
+        const textoLinha = `${r.linha || r.telefone || ''} ${r.responsavel || ''} ${r.setor || ''} ${r.projeto || ''}`.toLowerCase();
+
+        if (depto && d !== depto) return false;
+        if (tipo && t !== tipo) return false;
+        if (termo && !textoLinha.includes(termo)) return false;
+        return true;
+      });
+
+      document.getElementById('contadorFiltro').textContent =
+        `${registrosFiltrados.length} registro(s) exibido(s) de ${todosRegistros.length} carregado(s).`;
+
+      const tbody = document.getElementById('tabelaCorpo');
+      tbody.innerHTML = registrosFiltrados.map(r => {
+        const dataFmt = r.created_at ? new Date(r.created_at).toLocaleDateString('pt-BR') : '—';
+        return `
+          <tr>
+            <td><span class="badge">${(r.departamento || '—').toUpperCase()}</span></td>
+            <td>${r.tipo || r.tipo_linha || 'Corporativa'}</td>
+            <td>${r.linha || r.telefone || '—'}</td>
+            <td>${r.responsavel || '—'}</td>
+            <td>${r.setor || '—'}</td>
+            <td>${r.projeto || '—'}</td>
+            <td>${dataFmt}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function limparFiltros() {
+      document.getElementById('buscaInput').value = '';
+      document.getElementById('filtroDepto').value = '';
+      document.getElementById('filtroTipo').value = '';
+      aplicarFiltros();
+    }
+
+    function exportarCSV() {
+      const cabecalho = ['DEPARTAMENTO', 'TIPO', 'LINHA', 'RESPONSAVEL', 'SETOR', 'PROJETO'];
+      const linhas = registrosFiltrados.map(r => [
+        r.departamento || '',
+        r.tipo || r.tipo_linha || '',
+        r.linha || r.telefone || '',
+        r.responsavel || '',
+        r.setor || '',
+        r.projeto || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+
+      const blob = new Blob(['\uFEFF' + [cabecalho.join(';'), ...linhas].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'linhas_corporativas.csv';
+      a.click();
+    }
+
+    // =========================================================================
+    // 4. NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    function mudarAba(aba) {
+      const isCad = aba === 'cadastros';
+      document.getElementById('abaCadastros').style.display = isCad ? 'block' : 'none';
+      document.getElementById('abaFatura').style.display = isCad ? 'none' : 'block';
+      document.getElementById('tabBtnCadastros').classList.toggle('active', isCad);
+      document.getElementById('tabBtnFatura').classList.toggle('active', !isCad);
+    }
+
+    // =========================================================================
+    // 5. LEITURA DE FATURA PDF (700+ LINHAS) E RATEIO POR DEPARTAMENTO
+    // =========================================================================
+    function normalizarTelefone(num) {
+      const digitos = String(num || '').replace(/\D/g, '').replace(/^0+/, '');
+      // Mantém os últimos 11 dígitos (DDD + 9 dígitos) ou 10 dígitos (fixo/antigo)
+      return digitos.length > 11 ? digitos.slice(-11) : digitos;
+    }
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    async function extrairLinhasVisuaisPDF(pdf) {
+      const todasLinhas = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const gruposY = [];
+
+        for (const item of content.items) {
+          const txt = item.str.trim();
+          if (!txt) continue;
+          const x = item.transform[4];
+          const y = item.transform[5];
+
+          let grupo = gruposY.find(g => Math.abs(g.y - y) <= 3);
+          if (!grupo) {
+            grupo = { y, itens: [] };
+            gruposY.push(grupo);
+          }
+          grupo.itens.push({ x, txt });
+        }
+
+        gruposY.sort((a, b) => b.y - a.y);
+        for (const g of gruposY) {
+          g.itens.sort((a, b) => a.x - b.x);
+          todasLinhas.push(g.itens.map(i => i.txt).join(' | '));
+        }
+      }
+      return todasLinhas;
+    }
+
+    document.getElementById('faturaPdfInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('statusFatura');
+      statusEl.textContent = `Lendo "${file.name}"...`;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        const linhasVisuais = await extrairLinhasVisuaisPDF(pdf);
+
+        // Cria dicionário O(1) para busca instantânea nas 722+ linhas
+        const mapaContatos = new Map();
+        todosRegistros.forEach(reg => {
+          const tel = normalizarTelefone(reg.linha || reg.telefone);
+          if (tel) {
+            mapaContatos.set(tel, {
+              depto: (reg.departamento || '').toUpperCase(),
+              resp: reg.responsavel || 'Sem nome'
+            });
+          }
+        });
+
+        const modoColuna = document.getElementById('modoColunaPdf').value;
+        const regexTel = /\(?0?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/;
+        const regexVal = /(?:R\$\s*)?(-?\d{1,3}(?:\.\d{3})*,\d{2})/g;
+
+        // Agrupa por número caso a mesma linha apareça em mais de um bloco no PDF
+        const acumuladoPorNumero = new Map();
+
+        for (const linha of linhasVisuais) {
+          const mTel = linha.match(regexTel);
+          if (!mTel) continue;
+
+          const telLimpo = normalizarTelefone(mTel[0]);
+          if (telLimpo.length < 10) continue;
+
+          const valores = [...linha.matchAll(regexVal)]
+            .map(m => parseFloat(m[1].replace(/\./g, '').replace(',', '.')))
+            .filter(v => !isNaN(v));
+
+          if (valores.length === 0) continue;
+
+          let valorLinha = valores[valores.length - 1];
+          if (modoColuna === 'penultimo' && valores.length >= 2) {
+            valorLinha = valores[valores.length - 2];
+          } else if (modoColuna === 'segundo' && valores.length >= 2) {
+            valorLinha = valores[1];
+          }
+
+          if (valorLinha > 0) {
+            acumuladoPorNumero.set(telLimpo, (acumuladoPorNumero.get(telLimpo) || 0) + valorLinha);
+          }
+        }
+
+        const totais = { CSC: 0, ENG: 0, HC: 0, INC: 0, PENDENTE: 0 };
+        let qtdPendentes = 0;
+        itensFaturaExtraidos = [];
+
+        acumuladoPorNumero.forEach((valor, tel) => {
+          const contato = mapaContatos.get(tel);
+          const grupo = (contato && totais.hasOwnProperty(contato.depto)) ? contato.depto : 'PENDENTE';
+
+          totais[grupo] += valor;
+          if (grupo === 'PENDENTE') qtdPendentes++;
+
+          itensFaturaExtraidos.push({
+            tel,
+            grupo,
+            resp: contato ? contato.resp : 'Não cadastrado',
+            valor
+          });
+        });
+
+        // Ordena do maior consumo para o menor
+        itensFaturaExtraidos.sort((a, b) => b.valor - a.valor);
+
+        const totalGeral = totais.CSC + totais.ENG + totais.HC + totais.INC + totais.PENDENTE;
+        const pctFmt = (v) => totalGeral > 0 ? ((v / totalGeral) * 100).toFixed(2).replace('.', ',') : '0,00';
+
+        document.getElementById('resumo-CSC').textContent = `${pctFmt(totais.CSC)}% · ${formatarMoeda(totais.CSC)}`;
+        document.getElementById('resumo-ENG').textContent = `${pctFmt(totais.ENG)}% · ${formatarMoeda(totais.ENG)}`;
+        document.getElementById('resumo-HC').textContent = `${pctFmt(totais.HC)}% · ${formatarMoeda(totais.HC)}`;
+        document.getElementById('resumo-INC').textContent = `${pctFmt(totais.INC)}% · ${formatarMoeda(totais.INC)}`;
+        document.getElementById('resumo-PENDENTE').textContent =
+          `${pctFmt(totais.PENDENTE)}% · ${formatarMoeda(totais.PENDENTE)} (${qtdPendentes} linhas)`;
+        document.getElementById('totalServicos').textContent = `100% · ${formatarMoeda(totalGeral)}`;
+
+        ultimoTextoResumo = [
+          `CORPORATIVO – TI GERAL: ${pctFmt(totais.CSC)}% · ${formatarMoeda(totais.CSC)}`,
+          `ENGENHARIA – TI ENG: ${pctFmt(totais.ENG)}% · ${formatarMoeda(totais.ENG)}`,
+          `HOME CENTER – TI HC: ${pctFmt(totais.HC)}% · ${formatarMoeda(totais.HC)}`,
+          `INCORPORAÇÕES – TI INC: ${pctFmt(totais.INC)}% · ${formatarMoeda(totais.INC)}`,
+          qtdPendentes > 0 ? `SEM CADASTRO (${qtdPendentes} linhas): ${pctFmt(totais.PENDENTE)}% · ${formatarMoeda(totais.PENDENTE)}` : null,
+          `Total serviços: 100% · ${formatarMoeda(totalGeral)}`
+        ].filter(Boolean).join('\n');
+
+        document.getElementById('btnCopiarResumo').style.display = 'inline-block';
+        document.getElementById('qtdLinhasFatura').textContent = itensFaturaExtraidos.length;
+        statusEl.textContent = `Concluído: ${itensFaturaExtraidos.length} linhas únicas processadas em ${pdf.numPages} páginas.`;
+        renderizarConferencia();
+
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Erro ao ler o PDF. Verifique se o arquivo não possui senha.';
+      }
+    });
+
+    function renderizarConferencia() {
+      const filtro = document.getElementById('filtroConferencia').value;
+      const listaEl = document.getElementById('listaConferencia');
+
+      const filtrados = itensFaturaExtraidos.filter(item => {
+        if (filtro === 'CADASTRADAS') return item.grupo !== 'PENDENTE';
+        if (filtro === 'PENDENTE') return item.grupo === 'PENDENTE';
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = '<div style="padding: 16px; color: var(--muted); font-size: 13px;">Nenhuma linha para exibir neste filtro.</div>';
+        return;
+      }
+
+      listaEl.innerHTML = filtrados.map(item => `
+        <div class="conf-row">
+          <div>
+            <span class="badge ${item.grupo === 'PENDENTE' ? 'badge-warn' : ''}">${item.grupo}</span>
+            <strong style="margin-left: 8px;">0${item.tel}</strong>
+            <span style="color: var(--muted); margin-left: 6px;">— ${item.resp}</span>
+          </div>
+          <strong>${formatarMoeda(item.valor)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function copiarResumo() {
+      if (!ultimoTextoResumo) return;
+      navigator.clipboard.writeText(ultimoTextoResumo);
+      const btn = document.getElementById('btnCopiarResumo');
+      btn.textContent = 'Copiado!';
+      setTimeout(() => { btn.textContent = 'Copiar resumo'; }, 2000);
+    }
+
+    // Inicializa
+    verificarSessao();
+  </script>
 </body>
 </html>
