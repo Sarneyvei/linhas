@@ -28,7 +28,13 @@
       font: 15px/1.5 Inter, "Segoe UI", Arial, sans-serif;
     }
     .container { width: min(720px, 100%); margin: 0 auto; }
-    .brand { color: var(--orange); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .brand {
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
     h1 { margin: 8px 0 6px; font-size: clamp(25px, 5vw, 34px); line-height: 1.15; }
     .intro { color: var(--muted); margin: 0 0 24px; }
     .card {
@@ -54,44 +60,75 @@
       font: inherit;
       transition: border-color .15s, box-shadow .15s;
     }
-    input:focus, select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(230,104,28,.15); }
+    input:focus, select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(230,104,28,.15);
+    }
     input::placeholder { color: #777f8c; }
     select:disabled, input:disabled { opacity: .48; cursor: not-allowed; }
     .choice-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .choice {
-      display: flex; align-items: center; gap: 9px; min-height: 48px;
-      padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
-      background: var(--panel-2); cursor: pointer; font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel-2);
+      cursor: pointer;
+      font-weight: 500;
     }
     .choice input { width: 17px; min-height: auto; height: 17px; margin: 0; accent-color: var(--orange); }
     .conditional {
-      margin-top: 21px; padding: 18px; border: 1px solid #4a3428;
-      border-radius: 12px; background: rgba(230,104,28,.055);
+      margin-top: 21px;
+      padding: 18px;
+      border: 1px solid #4a3428;
+      border-radius: 12px;
+      background: rgba(230,104,28,.055);
     }
     .conditional[hidden], [hidden] { display: none !important; }
     .conditional h2 { margin: 0 0 16px; font-size: 15px; }
     .notice {
-      margin: 16px 0 0; padding: 12px 14px; border-radius: 9px;
-      color: #ffd3b8; background: rgba(230,104,28,.10); border: 1px solid rgba(230,104,28,.25);
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border-radius: 9px;
+      color: #ffd3b8;
+      background: rgba(230,104,28,.10);
+      border: 1px solid rgba(230,104,28,.25);
       font-size: 13px;
     }
     .actions { display: flex; gap: 10px; margin-top: 24px; }
     button {
-      min-height: 47px; padding: 11px 18px; border: 0; border-radius: 9px;
-      font: inherit; font-weight: 750; cursor: pointer;
+      min-height: 47px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 9px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
     }
     .primary { flex: 1; color: #fff; background: var(--orange); }
     .primary:hover { background: var(--orange-hover); }
     .secondary { color: var(--text); background: #303641; }
     .result {
-      margin-top: 20px; padding: 18px; border: 1px solid #315b43;
-      border-radius: 12px; background: rgba(52,145,91,.09);
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid #315b43;
+      border-radius: 12px;
+      background: rgba(52,145,91,.09);
     }
     .result h2 { margin: 0 0 8px; color: var(--success); font-size: 16px; }
     .result p { margin: 5px 0; overflow-wrap: anywhere; }
     .result code {
-      display: block; margin-top: 12px; padding: 12px; border-radius: 8px;
-      background: #11151a; color: #f4c5a8; white-space: pre-wrap; overflow-wrap: anywhere;
+      display: block;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #11151a;
+      color: #f4c5a8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
     .error { color: var(--danger); font-size: 13px; margin-top: 6px; }
     footer { margin: 18px 0 0; text-align: center; color: #7f8793; font-size: 12px; }
@@ -135,16 +172,14 @@
 
         <div class="field">
           <label for="phone">Número do celular com DDD</label>
-          <input id="phone" name="phone" type="tel" inputmode="numeric"
-                 autocomplete="tel" maxlength="12" placeholder="085981509667">
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="085981509667">
           <span class="hint">Digite somente os 12 números, incluindo o zero inicial e o DDD. Exemplo: 085981509667.</span>
           <div class="error" id="phoneError" aria-live="polite"></div>
         </div>
 
         <div class="field">
           <label for="owner">Nome completo do responsável</label>
-          <input id="owner" name="owner" type="text" autocomplete="name"
-                 placeholder="Ex.: Francisco Vauliene Sousa Ferreira">
+          <input id="owner" name="owner" type="text" autocomplete="name" placeholder="Ex.: Francisco Vauliene Sousa Ferreira">
           <span class="hint">O nome será padronizado automaticamente ao sair do campo.</span>
         </div>
 
@@ -155,15 +190,13 @@
 
         <div class="field" id="projectNameField" hidden>
           <label for="projectName">Nome do projeto</label>
-          <input id="projectName" name="projectName" type="text"
-                 placeholder="Informe o nome do projeto">
+          <input id="projectName" name="projectName" type="text" placeholder="Informe o nome do projeto">
           <span class="hint">Somente letras e espaços. Números não serão aceitos.</span>
         </div>
 
         <div class="field" id="projectNumberField" hidden>
           <label for="projectNumber">Número do projeto</label>
-          <input id="projectNumber" name="projectNumber" type="text"
-                 inputmode="numeric" maxlength="3" placeholder="Ex.: 732">
+          <input id="projectNumber" name="projectNumber" type="text" inputmode="numeric" maxlength="3" placeholder="Ex.: 732">
           <span class="hint">Exatamente 3 dígitos numéricos. Exemplo: 732.</span>
         </div>
       </div>
@@ -180,7 +213,7 @@
       <p class="error" id="submissionError" aria-live="polite"></p>
 
       <div id="result" class="result" hidden aria-live="polite">
-        <h2>Cadastro concluído</h2>
+        <h2 id="resultTitle">Cadastro concluído</h2>
         <p id="resultSummary"></p>
         <code id="resultRecord"></code>
         <p class="hint" id="resultHint"></p>
@@ -208,13 +241,73 @@
     const submissionError = document.getElementById('submissionError');
     const submitButton = form.querySelector('button[type="submit"]');
 
+    const supabaseHeaders = {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_PUBLISHABLE_KEY,
+      'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+    };
+
+    async function buscarLinhaExistente(numeroDigitado) {
+      const limpo = String(numeroDigitado || '').replace(/\D/g, '');
+      const semZero = limpo.replace(/^0+/, '');
+      const candidatos = [...new Set([limpo, semZero].filter(Boolean))];
+
+      for (const candidato of candidatos) {
+        const url = `${SUPABASE_URL}/rest/v1/linhas_corporativas?linha_telefone=eq.${encodeURIComponent(candidato)}&select=*&limit=1`;
+        const resp = await fetch(url, { method: 'GET', headers: supabaseHeaders });
+        if (!resp.ok) {
+          const detalhe = await resp.text();
+          throw new Error(`Erro Supabase (${resp.status}): ${detalhe}`);
+        }
+        const linhas = await resp.json();
+        if (Array.isArray(linhas) && linhas.length > 0) {
+          return linhas[0];
+        }
+      }
+      return null;
+    }
+
+    async function atualizarLinhaExistente(idOuTelefone, payload) {
+      const filtro = typeof idOuTelefone === 'object' && idOuTelefone !== null && 'id' in idOuTelefone && idOuTelefone.id != null
+        ? `id=eq.${encodeURIComponent(idOuTelefone.id)}`
+        : `linha_telefone=eq.${encodeURIComponent(String(idOuTelefone).replace(/^0+/, ''))}`;
+
+      const dadosUpdate = {
+        departamento: payload.departamento,
+        tipo_linha: payload.tipo_linha,
+        nome_usuario: payload.nome_usuario,
+        setor: payload.setor,
+        projeto_nome: payload.projeto_nome,
+        projeto_numero: payload.projeto_numero
+      };
+
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/linhas_corporativas?${filtro}`, {
+        method: 'PATCH',
+        headers: {
+          ...supabaseHeaders,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(dadosUpdate)
+      });
+
+      if (!resp.ok) {
+        const detalhe = await resp.text();
+        throw new Error(`Erro Supabase (${resp.status}): ${detalhe}`);
+      }
+    }
+
     async function enviarCadastroSupabase(payload) {
+      const linhaExistente = await buscarLinhaExistente(payload.linha_telefone);
+
+      if (linhaExistente) {
+        await atualizarLinhaExistente(linhaExistente, payload);
+        return { modo: 'atualizado' };
+      }
+
       const resposta = await fetch(`${SUPABASE_URL}/rest/v1/linhas_corporativas`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_PUBLISHABLE_KEY,
-          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          ...supabaseHeaders,
           'Prefer': 'return=minimal'
         },
         body: JSON.stringify(payload)
@@ -222,8 +315,13 @@
 
       if (!resposta.ok) {
         const detalhe = await resposta.text();
+        if (resposta.status === 401 || detalhe.includes('42501')) {
+          throw new Error('A criação de novas linhas está bloqueada no banco. Informe um número já cadastrado para editar o responsável.');
+        }
         throw new Error(`Erro Supabase (${resposta.status}): ${detalhe}`);
       }
+
+      return { modo: 'inserido' };
     }
 
     const departmentFields = {
@@ -253,7 +351,6 @@
       personalNotice.hidden = !isPersonal;
 
       [phone, owner, sector, projectName, projectNumber].forEach(el => setFieldEnabled(el, false));
-
       document.getElementById('sectorField').hidden = true;
       document.getElementById('projectNameField').hidden = true;
       document.getElementById('projectNumberField').hidden = true;
@@ -261,7 +358,6 @@
       if (isCorporate) {
         setFieldEnabled(phone, true);
         setFieldEnabled(owner, true);
-
         const field = departmentFields[dept];
         if (field === 'sector') {
           document.getElementById('sectorField').hidden = false;
@@ -336,20 +432,17 @@
       }
 
       if (type === 'Pessoal') {
-        document.getElementById('resultSummary').textContent =
-          `Departamento: ${dept} • Tipo de linha: Pessoal. Os demais campos não se aplicam.`;
-        document.getElementById('resultRecord').textContent =
-          `${dept} - Linha Pessoal`;
-        document.getElementById('resultHint').textContent =
-          'Cadastro pessoal exibido localmente; nenhum dado foi enviado ao banco.';
+        document.getElementById('resultTitle').textContent = 'Cadastro concluído';
+        document.getElementById('resultSummary').textContent = `Departamento: ${dept} • Tipo de linha: Pessoal. Os demais campos não se aplicam.`;
+        document.getElementById('resultRecord').textContent = `${dept} - Linha Pessoal`;
+        document.getElementById('resultHint').textContent = 'Cadastro pessoal exibido localmente; nenhum dado foi enviado ao banco.';
         result.hidden = false;
         return;
       }
 
       phone.value = phone.value.replace(/\D/g, '');
       if (!validatePhone(phone.value)) {
-        document.getElementById('phoneError').textContent =
-          'Informe 12 dígitos no padrão 0 + DDD + número de celular. Exemplo: 085981505566.';
+        document.getElementById('phoneError').textContent = 'Informe 12 dígitos no padrão 0 + DDD + número de celular. Exemplo: 085981505566.';
         phone.focus();
         return;
       }
@@ -363,6 +456,7 @@
 
       let extraLabel = '';
       let extraValue = '';
+
       if (dept === 'HC' || dept === 'CSC') {
         extraLabel = 'Setor';
         extraValue = sector.value.trim();
@@ -401,12 +495,12 @@
 
       submitButton.disabled = true;
       submitButton.textContent = 'Enviando...';
+
+      let resultadoEnvio = null;
       try {
-        await enviarCadastroSupabase(payload);
+        resultadoEnvio = await enviarCadastroSupabase(payload);
       } catch (error) {
-        submissionError.textContent = error instanceof Error
-          ? error.message
-          : 'Não foi possível salvar o cadastro no Supabase.';
+        submissionError.textContent = error instanceof Error ? error.message : 'Não foi possível salvar o cadastro no Supabase.';
         return;
       } finally {
         submitButton.disabled = false;
@@ -414,11 +508,14 @@
       }
 
       const summary = `${phone.value} | ${dept} - ${extraLabel} - ${extraValue} - ${owner.value}`;
-      document.getElementById('resultSummary').textContent =
-        `Departamento: ${dept} • Linha: Corporativa • Responsável: ${owner.value}`;
+      document.getElementById('resultTitle').textContent = resultadoEnvio?.modo === 'atualizado'
+        ? 'Responsável atualizado'
+        : 'Cadastro concluído';
+      document.getElementById('resultSummary').textContent = `Departamento: ${dept} • Linha: Corporativa • Responsável: ${owner.value}`;
       document.getElementById('resultRecord').textContent = summary;
-      document.getElementById('resultHint').textContent =
-        'Cadastro corporativo salvo no Supabase.';
+      document.getElementById('resultHint').textContent = resultadoEnvio?.modo === 'atualizado'
+        ? 'Linha já existente atualizada no Supabase sem duplicar o registro.'
+        : 'Cadastro corporativo salvo no Supabase.';
       result.hidden = false;
     });
 
